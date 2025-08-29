@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企業の働き方改革診断テスト</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4CAF50;
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-title {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .result-description {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .result-details {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .result-section {
+            margin-bottom: 25px;
+        }
+
+        .result-section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .restart-btn {
+            background: #4CAF50;
+            font-size: 1.1em;
+            padding: 15px 30px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>企業の働き方改革診断テスト</h1>
+            <p>20の質問で、あなたの企業の現状と目指すべき方向性を診断します</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div id="questionContainer" class="card">
+            <!-- 質問がここに表示される -->
+        </div>
+
+        <div class="navigation">
+            <button class="btn" id="prevBtn" onclick="prevQuestion()" disabled>前の質問</button>
+            <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>次の質問</button>
+        </div>
+
+        <div id="resultContainer" class="card" style="display: none;">
+            <!-- 結果がここに表示される -->
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // 現状診断セクション（前半10問）
+            {
+                section: "現状診断",
+                text: "重要な決定は主に経営陣や管理職が行い、現場の意見が反映されることは少ない",
+                options: [
+                    { text: "まさにその通りだ", value: "traditional", points: 3 },
+                    { text: "どちらかと言えばそうだ", value: "traditional", points: 2 },
+                    { text: "どちらかと言えば違う", value: "traditional", points: 1 },
+                    { text: "全く違う", value: "traditional", points: 0 }
+                ]
+            },
+            {
+                text: "求人を出しても応募者が少なく、人材確保に苦労している",
+                options: [
+                    { text: "非常に苦労している", value: "recruitment", points: 3 },
+                    { text: "やや苦労している", value: "recruitment", points: 2 },
+                    { text: "あまり苦労していない", value: "recruitment", points: 1 },
+                    { text: "全く苦労していない", value: "recruitment", points: 0 }
+                ]
+            },
+            {
+                text: "若手社員がデジタルツールや新しいアイデアを提案しても、実際に導入されることは少ない",
+                options: [
+                    { text: "ほとんど導入されない", value: "generation_gap", points: 3 },
+                    { text: "たまに導入される", value: "generation_gap", points: 2 },
+                    { text: "よく導入される", value: "generation_gap", points: 1 },
+                    { text: "積極的に導入される", value: "generation_gap", points: 0 }
+                ]
+            },
+            {
+                text: "社員の急な休暇や欠勤時に、業務の引き継ぎや対応に困ることがある",
+                options: [
+                    { text: "非常に困る", value: "system_lack", points: 3 },
+                    { text: "やや困る", value: "system_lack", points: 2 },
+                    { text: "あまり困らない", value: "system_lack", points: 1 },
+                    { text: "全く困らない", value: "system_lack", points: 0 }
+                ]
+            },
+            {
+                text: "地域の人々に自社がどんな会社かよく知られていない",
+                options: [
+                    { text: "ほとんど知られていない", value: "community", points: 3 },
+                    { text: "あまり知られていない", value: "community", points: 2 },
+                    { text: "そこそこ知られている", value: "community", points: 1 },
+                    { text: "よく知られている", value: "community", points: 0 }
+                ]
+            },
+            {
+                text: "社内のコミュニケーションは主に飲み会や懇親会で行われている",
+                options: [
+                    { text: "まさにその通りだ", value: "traditional", points: 3 },
+                    { text: "どちらかと言えばそうだ", value: "traditional", points: 2 },
+                    { text: "どちらかと言えば違う", value: "traditional", points: 1 },
+                    { text: "全く違う", value: "traditional", points: 0 }
+                ]
+            },
+            {
+                text: "求人情報では主に給与・休日・勤務時間などの労働条件を中心に掲載している",
+                options: [
+                    { text: "完全にその通りだ", value: "recruitment", points: 3 },
+                    { text: "どちらかと言えばそうだ", value: "recruitment", points: 2 },
+                    { text: "どちらかと言えば違う", value: "recruitment", points: 1 },
+                    { text: "全く違う", value: "recruitment", points: 0 }
+                ]
+            },
+            {
+                text: "管理職と若手社員の間で仕事に対する価値観や考え方の違いを感じる",
+                options: [
+                    { text: "大きな違いを感じる", value: "generation_gap", points: 3 },
+                    { text: "やや違いを感じる", value: "generation_gap", points: 2 },
+                    { text: "あまり違いを感じない", value: "generation_gap", points: 1 },
+                    { text: "全く違いを感じない", value: "generation_gap", points: 0 }
+                ]
+            },
+            {
+                text: "人事評価の基準が曖昧で、社員にとってキャリアアップの道筋が見えにくい",
+                options: [
+                    { text: "非常に曖昧だ", value: "system_lack", points: 3 },
+                    { text: "やや曖昧だ", value: "system_lack", points: 2 },
+                    { text: "比較的明確だ", value: "system_lack", points: 1 },
+                    { text: "非常に明確だ", value: "system_lack", points: 0 }
+                ]
+            },
+            {
+                text: "会社として地域貢献活動や社会的な取り組みをほとんど行っていない",
+                options: [
+                    { text: "全く行っていない", value: "community", points: 3 },
+                    { text: "あまり行っていない", value: "community", points: 2 },
+                    { text: "そこそこ行っている", value: "community", points: 1 },
+                    { text: "積極的に行っている", value: "community", points: 0 }
+                ]
+            },
+            // 理想像診断セクション（後半10問）
+            {
+                section: "理想像診断",
+                text: "年齢や性別、役職に関係なく、すべての社員が平等に発言できる職場を作りたい",
+                options: [
+                    { text: "強くそう思う", value: "diversity", points: 3 },
+                    { text: "そう思う", value: "diversity", points: 2 },
+                    { text: "どちらでもない", value: "diversity", points: 1 },
+                    { text: "そう思わない", value: "diversity", points: 0 }
+                ]
+            },
+            {
+                text: "現在働いている社員に長く勤めてもらい、離職率を下げることを最優先に考えている",
+                options: [
+                    { text: "強くそう思う", value: "retention", points: 3 },
+                    { text: "そう思う", value: "retention", points: 2 },
+                    { text: "どちらでもない", value: "retention", points: 1 },
+                    { text: "そう思わない", value: "retention", points: 0 }
+                ]
+            },
+            {
+                text: "次世代を担う若者を積極的に採用し、企業の未来を託したい",
+                options: [
+                    { text: "強くそう思う", value: "youth", points: 3 },
+                    { text: "そう思う", value: "youth", points: 2 },
+                    { text: "どちらでもない", value: "youth", points: 1 },
+                    { text: "そう思わない", value: "youth", points: 0 }
+                ]
+            },
+            {
+                text: "障がい者や外国人など、多様な背景を持つ人材を積極的に受け入れたい",
+                options: [
+                    { text: "強くそう思う", value: "inclusive", points: 3 },
+                    { text: "そう思う", value: "inclusive", points: 2 },
+                    { text: "どちらでもない", value: "inclusive", points: 1 },
+                    { text: "そう思わない", value: "inclusive", points: 0 }
+                ]
+            },
+            {
+                text: "地域社会に貢献することで、企業の存在価値を高めたい",
+                options: [
+                    { text: "強くそう思う", value: "community_value", points: 3 },
+                    { text: "そう思う", value: "community_value", points: 2 },
+                    { text: "どちらでもない", value: "community_value", points: 1 },
+                    { text: "そう思わない", value: "community_value", points: 0 }
+                ]
+            },
+            {
+                text: "社員一人ひとりの個性や多様な価値観を尊重し、それを企業の強みにしたい",
+                options: [
+                    { text: "強くそう思う", value: "diversity", points: 3 },
+                    { text: "そう思う", value: "diversity", points: 2 },
+                    { text: "どちらでもない", value: "diversity", points: 1 },
+                    { text: "そう思わない", value: "diversity", points: 0 }
+                ]
+            },
+            {
+                text: "育児・介護・個人的事情など、様々な状況に柔軟に対応できる働き方を提供したい",
+                options: [
+                    { text: "強くそう思う", value: "retention", points: 3 },
+                    { text: "そう思う", value: "retention", points: 2 },
+                    { text: "どちらでもない", value: "retention", points: 1 },
+                    { text: "そう思わない", value: "retention", points: 0 }
+                ]
+            },
+            {
+                text: "若い世代に選ばれる企業として、地域での認知度を高めたい",
+                options: [
+                    { text: "強くそう思う", value: "youth", points: 3 },
+                    { text: "そう思う", value: "youth", points: 2 },
+                    { text: "どちらでもない", value: "youth", points: 1 },
+                    { text: "そう思わない", value: "youth", points: 0 }
+                ]
+            },
+            {
+                text: "様々な人材が活躍することで、新しいビジネスチャンスを創出したい",
+                options: [
+                    { text: "強くそう思う", value: "inclusive", points: 3 },
+                    { text: "そう思う", value: "inclusive", points: 2 },
+                    { text: "どちらでもない", value: "inclusive", points: 1 },
+                    { text: "そう思わない", value: "inclusive", points: 0 }
+                ]
+            },
+            {
+                text: "社員が「社会に役立つ仕事をしている」という誇りを持てる企業にしたい",
+                options: [
+                    { text: "強くそう思う", value: "community_value", points: 3 },
+                    { text: "そう思う", value: "community_value", points: 2 },
+                    { text: "どちらでもない", value: "community_value", points: 1 },
+                    { text: "そう思わない", value: "community_value", points: 0 }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+
+        const currentStatusTypes = {
+            traditional: "旧来型組織運営",
+            recruitment: "人材確保困難",
+            generation_gap: "世代間ギャップ放置",
+            system_lack: "制度整備遅れ",
+            community: "地域との関係希薄"
+        };
+
+        const idealTypes = {
+            diversity: "多様性重視型（フラット職場モデル）",
+            retention: "人材定着強化型",
+            youth: "若者採用特化型",
+            inclusive: "インクルーシブ雇用推進型",
+            community_value: "地域貢献・社会価値創造型"
+        };
+
+        function showQuestion(index) {
+            const question = questions[index];
+            const container = document.getElementById('questionContainer');
+            
+            let sectionHeader = '';
+            if (question.section) {
+                sectionHeader = `<div class="section-header">${question.section}</div>`;
+            }
+            
+            container.innerHTML = `
+                ${sectionHeader}
+                <div class="question-number">質問 ${index + 1}/20</div>
+                <div class="question-text">${question.text}</div>
+                <div class="options">
+                    ${question.options.map((option, i) => `
+                        <div class="option" onclick="selectOption(${i})" data-index="${i}">
+                            ${option.text}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            updateProgress();
+            updateNavigation();
+            
+            // 既に回答済みの場合、選択状態を復元
+            if (answers[index] !== undefined) {
+                const selectedOption = container.querySelector(`[data-index="${answers[index]}"]`);
+                if (selectedOption) {
+                    selectedOption.classList.add('selected');
+                }
+            }
+        }
+
+        function selectOption(optionIndex) {
+            // 他の選択肢の選択状態を解除
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // 選択された選択肢をハイライト
+            document.querySelector(`[data-index="${optionIndex}"]`).classList.add('selected');
+            
+            // 回答を保存
+            answers[currentQuestion] = optionIndex;
+            
+            // ナビゲーションボタンを更新
+            updateNavigation();
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === undefined) return;
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = '結果を見る';
+                nextBtn.disabled = answers[currentQuestion] === undefined;
+            } else {
+                nextBtn.textContent = '次の質問';
+                nextBtn.disabled = answers[currentQuestion] === undefined;
+            }
+        }
+
+        function calculateResult() {
+            const currentStatusScores = {};
+            const idealScores = {};
+            
+            // 現状診断の集計（前半10問）
+            for (let i = 0; i < 10; i++) {
+                const question = questions[i];
+                const answerIndex = answers[i];
+                const option = question.options[answerIndex];
+                
+                if (!currentStatusScores[option.value]) {
+                    currentStatusScores[option.value] = 0;
+                }
+                currentStatusScores[option.value] += option.points;
+            }
+            
+            // 理想像診断の集計（後半10問）
+            for (let i = 10; i < 20; i++) {
+                const question = questions[i];
+                const answerIndex = answers[i];
+                const option = question.options[answerIndex];
+                
+                if (!idealScores[option.value]) {
+                    idealScores[option.value] = 0;
+                }
+                idealScores[option.value] += option.points;
+            }
+            
+            // 最高スコアのタイプを特定
+            const currentStatusType = Object.keys(currentStatusScores).reduce((a, b) => 
+                currentStatusScores[a] > currentStatusScores[b] ? a : b
+            );
+            
+            const idealType = Object.keys(idealScores).reduce((a, b) => 
+                idealScores[a] > idealScores[b] ? a : b
+            );
+            
+            return {
+                currentStatus: currentStatusType,
+                ideal: idealType,
+                currentStatusScores,
+                idealScores
+            };
+        }
+
+        function showResult() {
+            const result = calculateResult();
+            const container = document.getElementById('questionContainer');
+            const navigation = document.querySelector('.navigation');
+            
+            container.style.display = 'none';
+            navigation.style.display = 'none';
+            
+            const resultContainer = document.getElementById('resultContainer');
+            resultContainer.style.display = 'block';
+            
+            resultContainer.innerHTML = `
+                <div class="result">
+                    <div class="result-title">診断結果</div>
+                    <div class="result-description">
+                        あなたの企業は<strong>${currentStatusTypes[result.currentStatus]}</strong>の特徴を持ち、
+                        <strong>${idealTypes[result.ideal]}</strong>を目指していることが分かりました。
+                    </div>
+                    
+                    <div class="result-details">
+                        <div class="result-section">
+                            <h3>【現状の特徴】${currentStatusTypes[result.currentStatus]}</h3>
+                            <p>${getStatusDescription(result.currentStatus)}</p>
+                        </div>
+                        
+                        <div class="result-section">
+                            <h3>【目指す方向性】${idealTypes[result.ideal]}</h3>
+                            <p>${getIdealDescription(result.ideal)}</p>
+                        </div>
+                        
+                        <div class="result-section">
+                            <h3>【おすすめのアクション】</h3>
+                            <p>${getRecommendation(result.currentStatus, result.ideal)}</p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn restart-btn" onclick="restart()">もう一度診断する</button>
+                </div>
+            `;
+        }
+
+        function getStatusDescription(type) {
+            const descriptions = {
+                traditional: "従来の組織運営スタイルを維持している企業です。安定性がある一方で、変化への対応や若手の活用に課題があります。",
+                recruitment: "人材確保に苦戦している企業です。求人活動の手法や企業の魅力発信に改善の余地があります。",
+                generation_gap: "世代間の価値観の違いが組織運営に影響している企業です。コミュニケーション改善と相互理解が必要です。",
+                system_lack: "働き方に関する制度整備が遅れている企業です。柔軟な働き方への対応と評価制度の見直しが求められます。",
+                community: "地域社会との関わりが薄い企業です。地域貢献活動や企業理念の明確化により存在価値の向上が期待できます。"
+            };
+            return descriptions[type];
+        }
+
+        function getIdealDescription(type) {
+            const descriptions = {
+                diversity: "多様な人材が活躍し、フラットな関係性を重視する組織を目指しています。全員の意見が反映される職場づくりが特徴です。",
+                retention: "現在の社員の満足度向上と長期雇用を重視する組織を目指しています。働きやすい環境づくりに力を入れます。",
+                youth: "若い世代の力を活かし、次世代に選ばれる企業を目指しています。革新性と成長性を重視します。",
+                inclusive: "すべての人が活躍できる職場づくりを目指しています。多様性を企業の競争力として活用します。",
+                community_value: "地域社会に貢献し、社会的価値を創造する企業を目指しています。社員の誇りと地域からの信頼を重視します。"
+            };
+            return descriptions[type];
+        }
+
+        function getRecommendation(currentStatus, ideal) {
+            const recommendations = {
+                traditional: {
+                    diversity: "まずは社内コミュニケーションの改善から始めましょう。役職に関係ない意見交換の場を設け、段階的にフラットな組織文化を築いていきます。",
+                    retention: "現在の安定した基盤を活かし、社員の働きやすさ向上に投資しましょう。柔軟な働き方制度の導入を検討してください。",
+                    youth: "若手社員の意見を積極的に取り入れる仕組みづくりが重要です。デジタル化推進と併せて組織の活性化を図りましょう。",
+                    inclusive: "多様な人材受け入れのための制度整備から始めましょう。まずは働き方の多様化から取り組むことをお勧めします。",
+                    community_value: "企業理念の明確化と地域貢献活動への参加から始めましょう。社員の社会貢献意識の向上も重要です。"
+                },
+                recruitment: {
+                    diversity: "求人情報の改善と企業文化の魅力発信が効果的です。多様性を重視する姿勢をアピールしましょう。",
+                    retention: "現社員の満足度向上が採用にも好影響をもたらします。働きやすさを具体的にアピールできる環境づくりを進めましょう。",
+                    youth: "若者向けの情報発信に力を入れましょう。SNSやインターンシップを活用し、企業の魅力を直接伝える機会を増やしてください。",
+                    inclusive: "多様な人材を歓迎する姿勢を明確に発信しましょう。受け入れ体制の整備も並行して進めてください。",
+                    community_value: "地域貢献活動を通じて企業の認知度向上を図りましょう。社会的意義のある仕事としてアピールできます。"
+                }
+            };
+            return recommendations[currentStatus]?.[ideal] || "現状と理想を踏まえて、段階的な改善計画を立てることをお勧めします。";
+        }
+
+        function restart() {
+            currentQuestion = 0;
+            answers = [];
+            
+            document.getElementById('questionContainer').style.display = 'block';
+            document.querySelector('.navigation').style.display = 'flex';
+            document.getElementById('resultContainer').style.display = 'none';
+            
+            showQuestion(0);
+        }
+
+        // 初期化
+        showQuestion(0);
+    </script>
+</body>
+</html>
